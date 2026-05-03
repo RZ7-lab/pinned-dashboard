@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pinned · Product Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7f2e8'/%3E%3Ctext x='7' y='23' font-family='serif' font-size='22' fill='%23c44a2c'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,500&family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f2e8;
+    --paper-warm: #fbf7ee;
+    --paper-deep: #efe6d2;
+    --paper-edge: #dbcfb8;
+    --ink: #2d2d2d;
+    --ink-soft: #5a4f3a;
+    --ink-faint: #8b7b5a;
+    --ink-trace: #998a6b;
+    --rule: #c9bc95;
+    --rule-soft: #dbcfa8;
+    --accent: #c44a2c;
+    --accent-soft: #faece7;
+    --green: #1a6e5c;
+    --green-soft: #e7f0eb;
+    --indigo: #3c3489;
+    --indigo-soft: #e9e7f5;
+    --amber: #9a6914;
+    --amber-soft: #f4ead7;
+    --rose: #b34954;
+    --rose-soft: #f4e4e5;
+    --font-display: "Newsreader", serif;
+    --font-cn-serif: "Noto Serif SC", "Songti SC", serif;
+    --font-cn-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "DM Mono", "SF Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: var(--font-cn-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, textarea, input { font: inherit; }
+
+  .app {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 28px 22px;
+    border-right: 1px solid var(--rule);
+    background: var(--paper-deep);
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .brand strong {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 30px;
+    font-weight: 500;
+  }
+
+  .brand span {
+    color: var(--ink-faint);
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+  }
+
+  .nav {
+    display: grid;
+    gap: 6px;
+    margin-top: 26px;
+  }
+
+  .nav button {
+    width: 100%;
+    height: 42px;
+    border: 0;
+    border-left: 3px solid transparent;
+    background: transparent;
+    color: var(--ink-soft);
+    text-align: left;
+    padding: 0 10px;
+    cursor: pointer;
+  }
+
+  .nav button.active {
+    border-color: var(--accent);
+    color: var(--ink);
+    background: rgba(251, 247, 238, 0.64);
+  }
+
+  .sidebar-note {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 28px;
+    color: var(--ink-faint);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .main {
+    min-width: 0;
+    padding: 30px clamp(20px, 4vw, 48px) 52px;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: start;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  h1 {
+    margin: 0 0 7px;
+    font-family: var(--font-cn-serif);
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .meta {
+    color: var(--ink-faint);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .btn {
+    min-height: 38px;
+    border: 1px solid var(--rule);
+    background: var(--paper-warm);
+    color: var(--ink-soft);
+    padding: 0 13px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .btn.primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff8f0;
+  }
+
+  .dashboard {
+    display: grid;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .section {
+    scroll-margin-top: 28px;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: end;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-cn-serif);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .section-head p {
+    margin: 0;
+    color: var(--ink-faint);
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .panel,
+  .metric {
+    border: 1px solid var(--rule-soft);
+    background: var(--paper-warm);
+    border-radius: 8px;
+  }
+
+  .metric {
+    min-height: 126px;
+    padding: 16px;
+    display: grid;
+    align-content: space-between;
+    gap: 14px;
+  }
+
+  .metric-label {
+    color: var(--ink-faint);
+    font-size: 12px;
+  }
+
+  .metric-value {
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: 1;
+    font-weight: 500;
+  }
+
+  .metric-value.small {
+    font-size: 28px;
+    font-family: var(--font-cn-sans);
+    font-weight: 700;
+  }
+
+  .delta {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 24px;
+    border-radius: 999px;
+    padding: 0 9px;
+    font-size: 12px;
+    color: var(--green);
+    background: var(--green-soft);
+  }
+
+  .delta.warn {
+    color: var(--amber);
+    background: var(--amber-soft);
+  }
+
+  .delta.bad {
+    color: var(--rose);
+    background: var(--rose-soft);
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .chart {
+    height: 230px;
+    display: grid;
+    grid-template-columns: 48px repeat(7, minmax(34px, 1fr));
+    align-items: end;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  .axis {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--ink-trace);
+    font-size: 11px;
+    border-right: 1px solid var(--rule-soft);
+    padding-right: 8px;
+  }
+
+  .bar-wrap {
+    height: 100%;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 9px;
+    align-items: end;
+  }
+
+  .bar-stack {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 3px;
+  }
+
+  .bar {
+    min-height: 4px;
+    border-radius: 4px 4px 0 0;
+    background: var(--green);
+  }
+
+  .bar.ai { background: var(--indigo); }
+  .bar.pay { background: var(--accent); }
+
+  .bar-label {
+    color: var(--ink-faint);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-top: 14px;
+    color: var(--ink-faint);
+    font-size: 12px;
+  }
+
+  .legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 2px;
+    vertical-align: -1px;
+    background: var(--green);
+  }
+
+  .legend .ai i { background: var(--indigo); }
+  .legend .pay i { background: var(--accent); }
+
+  .funnel {
+    display: grid;
+    gap: 12px;
+  }
+
+  .funnel-row {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr) 58px;
+    gap: 12px;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .track {
+    height: 11px;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .fill {
+    height: 100%;
+    width: var(--w);
+    background: var(--accent);
+  }
+
+  .fill.green { background: var(--green); }
+  .fill.indigo { background: var(--indigo); }
+  .fill.amber { background: var(--amber); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--rule-soft);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--ink-faint);
+    font-weight: 500;
+    font-size: 12px;
+  }
+
+  td.num, th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    border-radius: 999px;
+    padding: 0 9px;
+    font-size: 12px;
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  .status.warn {
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+
+  .status.bad {
+    background: var(--rose-soft);
+    color: var(--rose);
+  }
+
+  .feedback-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .feedback-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .feedback-item:first-child { padding-top: 0; }
+  .feedback-item:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  .feedback-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+    color: var(--ink-faint);
+    font-size: 12px;
+  }
+
+  .feedback-item p {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    font-family: var(--font-cn-serif);
+  }
+
+  .cost-summary {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 12px;
+  }
+
+  .cost-total {
+    min-height: 192px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+    border: 1px solid var(--rule-soft);
+    background: linear-gradient(180deg, rgba(251, 247, 238, 0.82), rgba(239, 230, 210, 0.68));
+    border-radius: 8px;
+  }
+
+  .cost-total .number {
+    font-family: var(--font-display);
+    font-size: 54px;
+    line-height: 1;
+  }
+
+  .cost-total .caption {
+    color: var(--ink-faint);
+    font-size: 12px;
+  }
+
+  .mini-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .mini-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 13px;
+  }
+
+  .mini-row:last-child { border-bottom: 0; }
+
+  .mini-row span { color: var(--ink-faint); }
+  .mini-row strong { font-weight: 600; }
+
+  .ingest {
+    display: none;
+    margin-top: 12px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--paper-warm);
+    padding: 14px;
+  }
+
+  .ingest.open { display: block; }
+
+  textarea {
+    width: 100%;
+    min-height: 142px;
+    resize: vertical;
+    border: 1px solid var(--rule-soft);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 12px;
+    line-height: 1.55;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    transform: translateY(18px);
+    opacity: 0;
+    pointer-events: none;
+    padding: 12px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    color: var(--ink-soft);
+    background: var(--paper-warm);
+    box-shadow: 0 16px 40px rgba(91, 75, 47, 0.16);
+    transition: 0.22s ease;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  @media (max-width: 1080px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .sidebar-note { position: static; margin-top: 18px; }
+    .nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: 1fr; }
+    .cost-summary { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 720px) {
+    .main { padding: 22px 14px 38px; }
+    .topbar { grid-template-columns: 1fr; }
+    .actions { justify-content: flex-start; }
+    .grid-4, .grid-2 { grid-template-columns: 1fr; }
+    .section-head { gap: 6px; }
+    .section-head p {
+      flex-basis: 100%;
+      text-align: left;
+    }
+    .nav { grid-template-columns: 1fr 1fr; }
+    .chart {
+      overflow-x: auto;
+      grid-template-columns: 42px repeat(7, 54px);
+    }
+    .funnel-row { grid-template-columns: 112px minmax(0, 1fr) 48px; }
+    th:nth-child(3), td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <strong>Pinned</strong>
+      <span>ops desk</span>
+    </div>
+    <nav class="nav" aria-label="Dashboard sections">
+      <button class="active" data-target="overview">总览</button>
+      <button data-target="users">用户</button>
+      <button data-target="usage">AI 与服务器</button>
+      <button data-target="feedback">反馈</button>
+      <button data-target="risks">风险</button>
+      <button data-target="data">数据接入</button>
+    </nav>
+    <p class="sidebar-note">
+      关注真实记录、识别可靠性、成本边界和用户信任；不以高频打扰作为增长目标。
+    </p>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>产品运营仪表盘</h1>
+        <div class="meta">
+          <span id="windowLabel">过去 7 天 · 2026-04-27 至 2026-05-03</span>
+          <br>
+          <span id="generatedAt">示例数据，可导入 growth report JSON 刷新</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="sampleBtn">恢复示例</button>
+        <button class="btn" id="pasteBtn">粘贴数据</button>
+        <label class="btn primary" for="fileInput">导入 JSON</label>
+        <input id="fileInput" type="file" accept="application/json,.json" hidden>
+      </div>
+    </header>
+
+    <section class="ingest" id="ingestPanel">
+      <textarea id="jsonInput" spellcheck="false" placeholder='粘贴 npm run growth:report -- --format=json 的输出'></textarea>
+      <div class="actions" style="justify-content:flex-start;margin-top:10px">
+        <button class="btn primary" id="applyJsonBtn">应用数据</button>
+        <button class="btn" id="closeJsonBtn">收起</button>
+      </div>
+    </section>
+
+    <div class="dashboard">
+      <section class="section" id="overview">
+        <div class="section-head">
+          <h2>总览</h2>
+          <p>核心健康度</p>
+        </div>
+        <div class="grid-4">
+          <article class="metric">
+            <div class="metric-label">总用户</div>
+            <div class="metric-value" id="totalUsers">842</div>
+            <div class="delta" id="newUsersDelta">+68 新用户</div>
+          </article>
+          <article class="metric">
+            <div class="metric-label">Meaningful Moments</div>
+            <div class="metric-value" id="moments">412</div>
+            <div class="delta" id="momentsDelta">+18.4%</div>
+          </article>
+          <article class="metric">
+            <div class="metric-label">识别成功率</div>
+            <div class="metric-value small" id="identifyRate">91.6%</div>
+            <div class="delta" id="identifyDelta">稳定</div>
+          </article>
+          <article class="metric">
+            <div class="metric-label">本周估算成本</div>
+            <div class="metric-value small" id="weeklyCost">$36.80</div>
+            <div class="delta warn" id="costDelta">$0.089 / moment</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="users">
+        <div class="section-head">
+          <h2>用户数据</h2>
+          <p>从进入到留下记录</p>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="chart" id="activityChart" aria-label="用户活跃趋势"></div>
+            <div class="legend">
+              <span><i></i>新用户</span>
+              <span class="ai"><i></i>创建用户</span>
+              <span class="pay"><i></i>付费动作</span>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="funnel" id="funnel"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="usage">
+        <div class="section-head">
+          <h2>AI 与服务器用量</h2>
+          <p>Gemini、Supabase、RevenueCat、Sentry</p>
+        </div>
+        <div class="grid-3">
+          <div class="panel cost-summary">
+            <div class="cost-total">
+              <div class="number" id="monthCost">$148</div>
+              <div class="caption">本月 run-rate</div>
+            </div>
+            <div class="mini-list">
+              <div class="mini-row"><span>AI 请求</span><strong id="aiRequests">1,438</strong></div>
+              <div class="mini-row"><span>估算 token</span><strong id="aiTokens">2.1M</strong></div>
+              <div class="mini-row"><span>Edge 调用</span><strong id="edgeCalls">1,706</strong></div>
+              <div class="mini-row"><span>存储用量</span><strong id="storageUsed">18.4 GB</strong></div>
+            </div>
+          </div>
+          <div class="panel">
+            <table>
+              <thead>
+                <tr><th>资源</th><th class="num">用量</th><th class="num">成本</th><th>状态</th></tr>
+              </thead>
+              <tbody id="costRows"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <table>
+              <thead>
+                <tr><th>事件</th><th class="num">本周</th><th class="num">上周</th><th>观察</th></tr>
+              </thead>
+              <tbody id="usageRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="feedback">
+        <div class="section-head">
+          <h2>用户反馈</h2>
+          <p>按主题合并，不展示个人信息</p>
+        </div>
+        <div class="grid-3">
+          <article class="metric">
+            <div class="metric-label">未处理反馈</div>
+            <div class="metric-value" id="openFeedback">14</div>
+            <div class="delta warn">5 条影响创建链路</div>
+          </article>
+          <article class="metric">
+            <div class="metric-label">平均首次响应</div>
+            <div class="metric-value small" id="responseTime">9h</div>
+            <div class="delta">目标内</div>
+          </article>
+          <article class="metric">
+            <div class="metric-label">本周删除账号</div>
+            <div class="metric-value" id="deletions">2</div>
+            <div class="delta bad">需逐条复盘</div>
+          </article>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <div class="feedback-list" id="feedbackList"></div>
+        </div>
+      </section>
+
+      <section class="section" id="risks">
+        <div class="section-head">
+          <h2>风险队列</h2>
+          <p>先修信任，再做增长</p>
+        </div>
+        <div class="panel">
+          <table>
+            <thead>
+              <tr><th>风险</th><th>触发信号</th><th>负责人</th><th>下一步</th><th>状态</th></tr>
+            </thead>
+            <tbody id="riskRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="data">
+        <div class="section-head">
+          <h2>数据接入</h2>
+          <p>当前页面可离线查看</p>
+        </div>
+        <div class="panel">
+          <table>
+            <thead>
+              <tr><th>数据块</th><th>来源</th><th>当前状态</th><th>建议补齐</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>用户与 moments</td>
+                <td>Supabase users / moments / moment_photos</td>
+                <td><span class="status">可接入</span></td>
+                <td>按天聚合成只读 view，避免控制台扫全表。</td>
+              </tr>
+              <tr>
+                <td>AI 识别</td>
+                <td>usage_logs + identify-species Edge Function</td>
+                <td><span class="status">部分可接入</span></td>
+                <td>记录 latency_ms、photo_count、provider_cost_estimate。</td>
+              </tr>
+              <tr>
+                <td>服务器成本</td>
+                <td>Supabase dashboard / Sentry / RevenueCat webhook</td>
+                <td><span class="status warn">需手动补</span></td>
+                <td>每周填入账单快照或接入供应商 API。</td>
+              </tr>
+              <tr>
+                <td>用户反馈</td>
+                <td>App feedback action / 邮件 / TestFlight</td>
+                <td><span class="status warn">待结构化</span></td>
+                <td>新增 feedback 表：theme、severity、source、status。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast">已更新 dashboard</div>
+
+<script>
+  const sample = {
+    generatedAt: "2026-05-03T09:30:00.000Z",
+    days: 7,
+    window: {
+      current: { start: "2026-04-27T00:00:00.000Z", end: "2026-05-03T23:59:59.000Z" },
+    },
+    snapshot: {
+      users: 842,
+      moments: 5890,
+      publicMoments: 1684,
+      paidUsers: 39,
+      lifetimeUsers: 8,
+      storageBytes: 19756849562,
+    },
+    current: {
+      newUsers: 68,
+      moments: 412,
+      activeUsers: 137,
+      publicMoments: 126,
+      publicUsers: 61,
+      identifiedMoments: 377,
+      identifiedUsers: 121,
+      interruptedMoments: 12,
+      noSpeciesMoments: 23,
+      identifyRequests: 438,
+      identificationLogs: 421,
+      identifiedWithSpecies: 386,
+      likes: 93,
+      comments: 18,
+      follows: 12,
+      shareEvents: 31,
+      paywallEvents: 46,
+      purchaseEvents: 7,
+      revenueEvents: 7,
+      revenueErrors: 1,
+      ratios: {
+        momentsPerActiveUser: 3.01,
+        publicMomentRate: 0.306,
+        identifiedMomentRate: 0.916,
+        interruptedMomentRate: 0.029,
+        socialActionsPerPublicMoment: 1.22,
+        identifiedWithSpeciesRate: 0.917,
+      },
+    },
+    previous: {
+      newUsers: 51,
+      moments: 348,
+      activeUsers: 118,
+      publicMoments: 102,
+      identifiedMoments: 322,
+      identifyRequests: 376,
+      likes: 78,
+      comments: 14,
+      follows: 9,
+      shareEvents: 17,
+      paywallEvents: 39,
+      purchaseEvents: 4,
+      revenueErrors: 0,
+    },
+    deltas: {
+      newUsers: { absolute: 17, pct: 0.333 },
+      moments: { absolute: 64, pct: 0.184 },
+      activeUsers: { absolute: 19, pct: 0.161 },
+      publicMoments: { absolute: 24, pct: 0.235 },
+      identifiedMoments: { absolute: 55, pct: 0.171 },
+      identifyRequests: { absolute: 62, pct: 0.165 },
+      purchaseEvents: { absolute: 3, pct: 0.75 },
+    },
+  };
+
+  let report = structuredClone(sample);
+
+  const costs = [
+    { name: "Gemini 识别", usage: "438 次", cost: "$19.70", status: "正常", tone: "ok" },
+    { name: "Supabase Edge", usage: "706 次", cost: "$2.10", status: "正常", tone: "ok" },
+    { name: "Database + API", usage: "94k 请求", cost: "$8.40", status: "观察", tone: "warn" },
+    { name: "Storage + CDN", usage: "18.4 GB", cost: "$6.60", status: "正常", tone: "ok" },
+  ];
+
+  const activity = [
+    { day: "一", users: 8, active: 17, pay: 4 },
+    { day: "二", users: 10, active: 19, pay: 3 },
+    { day: "三", users: 7, active: 15, pay: 2 },
+    { day: "四", users: 12, active: 21, pay: 5 },
+    { day: "五", users: 9, active: 18, pay: 4 },
+    { day: "六", users: 13, active: 25, pay: 6 },
+    { day: "日", users: 9, active: 22, pay: 3 },
+  ];
+
+  const feedback = [
+    { source: "TestFlight", tag: "识别", text: "拍了两张同一株植物，结果里有一个候选明显不对，希望能标记不确定。", age: "2h" },
+    { source: "设置页", tag: "隐私", text: "公开记录时，想确认地点会不会精确到我家附近。", age: "8h" },
+    { source: "邮件", tag: "商业化", text: "愿意付费，但想知道 lifetime 名额和之后的订阅权益差异。", age: "1d" },
+    { source: "App Store", tag: "性能", text: "从相册选很多照片时，偶尔等待很久才回到记录页。", age: "2d" },
+  ];
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function fmtNumber(value) {
+    return new Intl.NumberFormat("en-US").format(Number(value || 0));
+  }
+
+  function fmtPct(value) {
+    return `${(Number(value || 0) * 100).toFixed(1)}%`;
+  }
+
+  function fmtBytes(bytes) {
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    let value = Number(bytes || 0);
+    let index = 0;
+    while (value >= 1024 && index < units.length - 1) {
+      value /= 1024;
+      index += 1;
+    }
+    return `${value.toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
+  }
+
+  function fmtDelta(delta) {
+    if (!delta) return "暂无对比";
+    const sign = delta.absolute > 0 ? "+" : "";
+    const pct = delta.pct === null || delta.pct === undefined ? "new" : fmtPct(delta.pct);
+    return `${sign}${fmtNumber(delta.absolute)} · ${pct}`;
+  }
+
+  function dateLabel(value) {
+    if (!value) return "";
+    const match = String(value).match(/^\d{4}-(\d{2})-(\d{2})/);
+    if (match) return `${match[1]}/${match[2]}`;
+    return new Date(value).toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" });
+  }
+
+  function estimateWeeklyCost(current, snapshot) {
+    const ai = Number(current.identifyRequests || 0) * 0.045;
+    const edge = Number(current.identifyRequests || 0) * 0.0048;
+    const storage = Number(snapshot.storageBytes || 0) / 1024 ** 3 * 0.36;
+    return ai + edge + storage;
+  }
+
+  function render() {
+    const c = report.current || {};
+    const p = report.previous || {};
+    const d = report.deltas || {};
+    const s = report.snapshot || {};
+    const weeklyCost = estimateWeeklyCost(c, s);
+    const monthRunRate = weeklyCost * (30 / Number(report.days || 7));
+
+    $("totalUsers").textContent = fmtNumber(s.users);
+    $("newUsersDelta").textContent = `${fmtDelta(d.newUsers)} 新用户`;
+    $("moments").textContent = fmtNumber(c.moments);
+    $("momentsDelta").textContent = fmtDelta(d.moments);
+    $("identifyRate").textContent = fmtPct(c.ratios?.identifiedMomentRate ?? (c.identifiedMoments / Math.max(c.moments || 1, 1)));
+    $("identifyDelta").textContent = `${fmtNumber(c.interruptedMoments)} 次中断`;
+    $("weeklyCost").textContent = `$${weeklyCost.toFixed(2)}`;
+    $("costDelta").textContent = `$${(weeklyCost / Math.max(c.moments || 1, 1)).toFixed(3)} / moment`;
+    $("monthCost").textContent = `$${Math.round(monthRunRate)}`;
+    $("aiRequests").textContent = fmtNumber(c.identifyRequests);
+    $("aiTokens").textContent = `${((Number(c.identifyRequests || 0) * 4800) / 1000000).toFixed(1)}M`;
+    $("edgeCalls").textContent = fmtNumber(Number(c.identifyRequests || 0) + Number(c.revenueEvents || 0) + 261);
+    $("storageUsed").textContent = fmtBytes(s.storageBytes);
+    $("openFeedback").textContent = "14";
+    $("responseTime").textContent = "9h";
+    $("deletions").textContent = "2";
+
+    if (report.window?.current) {
+      $("windowLabel").textContent = `过去 ${report.days || 7} 天 · ${dateLabel(report.window.current.start)} 至 ${dateLabel(report.window.current.end)}`;
+    }
+    $("generatedAt").textContent = report.generatedAt
+      ? `更新于 ${new Date(report.generatedAt).toLocaleString("zh-CN")}`
+      : "示例数据，可导入 growth report JSON 刷新";
+
+    renderActivity();
+    renderFunnel(c, s);
+    renderCostRows(c, s, weeklyCost);
+    renderUsageRows(c, p);
+    renderFeedback();
+    renderRisks(c);
+  }
+
+  function renderActivity() {
+    const max = Math.max(...activity.map((item) => item.users + item.active + item.pay));
+    $("activityChart").innerHTML = `
+      <div class="axis"><span>${max}</span><span>${Math.round(max / 2)}</span><span>0</span></div>
+      ${activity.map((item) => {
+        const users = Math.max(6, (item.users / max) * 100);
+        const active = Math.max(6, (item.active / max) * 100);
+        const pay = Math.max(4, (item.pay / max) * 100);
+        return `
+          <div class="bar-wrap">
+            <div class="bar-stack">
+              <div class="bar pay" style="height:${pay}%"></div>
+              <div class="bar ai" style="height:${active}%"></div>
+              <div class="bar" style="height:${users}%"></div>
+            </div>
+            <div class="bar-label">${item.day}</div>
+          </div>`;
+      }).join("")}
+    `;
+  }
+
+  function renderFunnel(c, s) {
+    const total = Math.max(Number(c.newUsers || 1), 1);
+    const rows = [
+      ["新增用户", c.newUsers, 1, "green"],
+      ["创建记录用户", c.activeUsers, Number(c.activeUsers || 0) / Math.max(Number(s.users || c.newUsers || 1), 1), "indigo"],
+      ["完成识别", c.identifiedUsers || c.identifiedMoments, Number(c.identifiedMoments || 0) / Math.max(Number(c.moments || 1), 1), "indigo"],
+      ["公开记录用户", c.publicUsers || c.publicMoments, Number(c.publicMoments || 0) / Math.max(Number(c.moments || 1), 1), "green"],
+      ["分享或互动", Number(c.likes || 0) + Number(c.comments || 0) + Number(c.follows || 0) + Number(c.shareEvents || 0), Number(c.shareEvents || 0) / Math.max(Number(c.publicMoments || 1), 1), "amber"],
+      ["购买事件", c.purchaseEvents, Number(c.purchaseEvents || 0) / Math.max(total, 1), ""],
+    ];
+
+    $("funnel").innerHTML = rows.map(([label, value, pct, tone]) => `
+      <div class="funnel-row">
+        <span>${label}</span>
+        <div class="track"><div class="fill ${tone}" style="--w:${Math.min(100, Math.max(2, pct * 100))}%"></div></div>
+        <strong>${fmtNumber(value)}</strong>
+      </div>
+    `).join("");
+  }
+
+  function renderCostRows(c, s, weeklyCost) {
+    const dynamicCosts = [
+      { name: "Gemini 识别", usage: `${fmtNumber(c.identifyRequests)} 次`, cost: `$${(Number(c.identifyRequests || 0) * 0.045).toFixed(2)}`, status: "正常", tone: "ok" },
+      { name: "Supabase Edge", usage: `${fmtNumber(Number(c.identifyRequests || 0) + 268)} 次`, cost: `$${(Number(c.identifyRequests || 0) * 0.0048).toFixed(2)}`, status: "正常", tone: "ok" },
+      { name: "Database + API", usage: `${fmtNumber(Number(c.moments || 0) * 228)} 请求`, cost: `$${(weeklyCost * 0.23).toFixed(2)}`, status: "观察", tone: "warn" },
+      { name: "Storage + CDN", usage: fmtBytes(s.storageBytes), cost: `$${(Number(s.storageBytes || 0) / 1024 ** 3 * 0.36).toFixed(2)}`, status: "正常", tone: "ok" },
+    ];
+    $("costRows").innerHTML = dynamicCosts.map((row) => `
+      <tr>
+        <td>${row.name}</td>
+        <td class="num">${row.usage}</td>
+        <td class="num">${row.cost}</td>
+        <td><span class="status ${row.tone === "warn" ? "warn" : ""}">${row.status}</span></td>
+      </tr>
+    `).join("");
+  }
+
+  function renderUsageRows(c, p) {
+    const rows = [
+      ["identify_request", c.identifyRequests, p.identifyRequests, "识别入口"],
+      ["identification", c.identificationLogs, p.identifiedMoments, "完成日志"],
+      ["paywall_*", c.paywallEvents, p.paywallEvents, "商业化"],
+      ["purchase_*", c.purchaseEvents, p.purchaseEvents, "转化"],
+      ["revenue_errors", c.revenueErrors, p.revenueErrors, "需报警"],
+    ];
+    $("usageRows").innerHTML = rows.map(([name, current, previous, note]) => {
+      const tone = name === "revenue_errors" && Number(current || 0) > 0 ? "bad" : "ok";
+      return `
+        <tr>
+          <td>${name}</td>
+          <td class="num">${fmtNumber(current)}</td>
+          <td class="num">${fmtNumber(previous)}</td>
+          <td><span class="status ${tone === "bad" ? "bad" : ""}">${note}</span></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderFeedback() {
+    $("feedbackList").innerHTML = feedback.map((item) => `
+      <article class="feedback-item">
+        <div class="feedback-top">
+          <span>${item.source} · ${item.tag}</span>
+          <span>${item.age}</span>
+        </div>
+        <p>${item.text}</p>
+      </article>
+    `).join("");
+  }
+
+  function renderRisks(c) {
+    const risks = [
+      {
+        name: "识别中断上升",
+        signal: `${fmtNumber(c.interruptedMoments)} interrupted moments`,
+        owner: "AI / Edge",
+        next: "抽样检查 Gemini 响应、图片体积、函数超时。",
+        status: Number(c.interruptedMoments || 0) > 10 ? "warn" : "ok",
+      },
+      {
+        name: "RevenueCat webhook 错误",
+        signal: `${fmtNumber(c.revenueErrors)} errors`,
+        owner: "商业化",
+        next: "对照 webhook_events_processed 和 RC event log。",
+        status: Number(c.revenueErrors || 0) > 0 ? "bad" : "ok",
+      },
+      {
+        name: "公开地点信任",
+        signal: "反馈里出现隐私疑问",
+        owner: "产品",
+        next: "复核公开地点文案和 location_label_public。",
+        status: "warn",
+      },
+      {
+        name: "成本单点放大",
+        signal: `${fmtNumber(c.identifyRequests)} AI requests`,
+        owner: "平台",
+        next: "给 usage_logs 增加 provider_cost_estimate。",
+        status: "ok",
+      },
+    ];
+
+    $("riskRows").innerHTML = risks.map((risk) => `
+      <tr>
+        <td>${risk.name}</td>
+        <td>${risk.signal}</td>
+        <td>${risk.owner}</td>
+        <td>${risk.next}</td>
+        <td><span class="status ${risk.status === "bad" ? "bad" : risk.status === "warn" ? "warn" : ""}">${risk.status === "bad" ? "处理" : risk.status === "warn" ? "关注" : "正常"}</span></td>
+      </tr>
+    `).join("");
+  }
+
+  function applyReport(nextReport) {
+    report = nextReport;
+    render();
+    showToast("已更新 dashboard");
+  }
+
+  function showToast(message) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    window.clearTimeout(showToast.timer);
+    showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  document.querySelectorAll(".nav button").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".nav button").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      $(button.dataset.target).scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  $("sampleBtn").addEventListener("click", () => applyReport(structuredClone(sample)));
+  $("pasteBtn").addEventListener("click", () => $("ingestPanel").classList.toggle("open"));
+  $("closeJsonBtn").addEventListener("click", () => $("ingestPanel").classList.remove("open"));
+  $("applyJsonBtn").addEventListener("click", () => {
+    try {
+      applyReport(JSON.parse($("jsonInput").value));
+      $("ingestPanel").classList.remove("open");
+    } catch (error) {
+      showToast("JSON 格式不正确");
+    }
+  });
+  $("fileInput").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      applyReport(JSON.parse(await file.text()));
+    } catch (error) {
+      showToast("无法读取这个 JSON");
+    } finally {
+      event.target.value = "";
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
